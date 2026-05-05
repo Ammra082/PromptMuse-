@@ -1,0 +1,98 @@
+[
+  {
+    "id": "summarization-basic",
+    "name": "Basic Summarization",
+    "task_type": "summarization",
+    "description": "Summarize a piece of text concisely and accurately.",
+    "fields": ["role", "context", "tone", "audience", "format"],
+    "template_text": "You are a {role}.\n\nContext: {context}\n\nSummarize the following text for a {audience} audience in a {tone} tone.\n\nProvide the summary in {format} format.\n\nText to summarize:\n{text}"
+  },
+  {
+    "id": "summarization-bullets",
+    "name": "Bullet Point Summary",
+    "task_type": "summarization",
+    "description": "Extract key points from a text as bullet points.",
+    "fields": ["context", "audience", "max_bullets"],
+    "template_text": "Context: {context}\n\nExtract the {max_bullets} most important points from the following text for a {audience} audience. Present them as clear, concise bullet points.\n\nText:\n{text}"
+  },
+  {
+    "id": "rephrasing-formal",
+    "name": "Formal Rephrasing",
+    "task_type": "rephrasing",
+    "description": "Rephrase text to be more formal and professional.",
+    "fields": ["tone", "constraints", "audience"],
+    "template_text": "Rephrase the following text to be more {tone} and suitable for {audience}. Preserve the original meaning.\n\nConstraints: {constraints}\n\nOriginal text:\n{text}"
+  },
+  {
+    "id": "rephrasing-simplify",
+    "name": "Simplification Rephrasing",
+    "task_type": "rephrasing",
+    "description": "Simplify complex text for a general audience.",
+    "fields": ["audience", "tone"],
+    "template_text": "Simplify the following text so that a {audience} can easily understand it. Use {tone} language and avoid jargon.\n\nText:\n{text}"
+  },
+  {
+    "id": "qa-contextual",
+    "name": "Contextual Q&A",
+    "task_type": "question_answering",
+    "description": "Answer a question based on a given context.",
+    "fields": ["role", "context", "constraints", "format"],
+    "template_text": "You are a {role}.\n\nContext:\n{context}\n\nConstraints: {constraints}\n\nAnswer the following question using only the information provided in the context above. Format your answer as {format}.\n\nQuestion: {question}"
+  },
+  {
+    "id": "qa-expert",
+    "name": "Expert Q&A",
+    "task_type": "question_answering",
+    "description": "Answer a question as a domain expert.",
+    "fields": ["role", "tone", "audience", "format"],
+    "template_text": "You are an expert {role}. Answer the following question in a {tone} tone for a {audience} audience.\n\nProvide a structured answer in {format} format with clear explanations.\n\nQuestion: {question}"
+  },
+  {
+    "id": "classification-sentiment",
+    "name": "Sentiment Classification",
+    "task_type": "classification",
+    "description": "Classify the sentiment of a given text.",
+    "fields": ["constraints", "format"],
+    "template_text": "Classify the sentiment of the following text. Use these categories: Positive, Negative, Neutral, Mixed.\n\nConstraints: {constraints}\n\nProvide your answer in {format} format with a brief justification.\n\nText:\n{text}"
+  },
+  {
+    "id": "classification-topic",
+    "name": "Topic Classification",
+    "task_type": "classification",
+    "description": "Classify text into predefined topic categories.",
+    "fields": ["categories", "context", "format"],
+    "template_text": "Classify the following text into one of these categories: {categories}.\n\nContext: {context}\n\nProvide your classification in {format} format and explain your reasoning briefly.\n\nText:\n{text}"
+  },
+  {
+    "id": "extraction-entities",
+    "name": "Named Entity Extraction",
+    "task_type": "extraction",
+    "description": "Extract named entities like people, places, organizations from text.",
+    "fields": ["entity_types", "format", "constraints"],
+    "template_text": "Extract all {entity_types} from the following text.\n\nConstraints: {constraints}\n\nReturn results in {format} format, listing each entity with its type.\n\nText:\n{text}"
+  },
+  {
+    "id": "extraction-structured",
+    "name": "Structured Data Extraction",
+    "task_type": "extraction",
+    "description": "Extract structured information from unstructured text.",
+    "fields": ["fields_to_extract", "format", "context"],
+    "template_text": "Context: {context}\n\nExtract the following information from the text: {fields_to_extract}\n\nReturn the results as {format}. If a field is not found, use null.\n\nText:\n{text}"
+  },
+  {
+    "id": "brainstorming-ideas",
+    "name": "Idea Generation",
+    "task_type": "brainstorming",
+    "description": "Generate creative ideas around a given topic or problem.",
+    "fields": ["role", "context", "constraints", "count", "audience"],
+    "template_text": "You are a {role} helping with creative brainstorming.\n\nContext: {context}\nTarget audience: {audience}\nConstraints: {constraints}\n\nGenerate {count} creative and diverse ideas for the following topic. For each idea, provide a brief 1-2 sentence description.\n\nTopic: {topic}"
+  },
+  {
+    "id": "brainstorming-solutions",
+    "name": "Problem-Solution Brainstorm",
+    "task_type": "brainstorming",
+    "description": "Brainstorm creative solutions to a given problem.",
+    "fields": ["context", "constraints", "count", "tone"],
+    "template_text": "Context: {context}\nConstraints: {constraints}\n\nBrainstorm {count} innovative solutions to the following problem. Think creatively and consider both conventional and unconventional approaches. Use a {tone} tone.\n\nFor each solution, provide: a title, description, potential benefits, and any challenges.\n\nProblem: {problem}"
+  }
+]
