@@ -1,14 +1,15 @@
 # 🎭 PromptMuse — Intelligent Prompt Engineering Assistant
 
-PromptMuse is a full-stack AI application that helps you **write, test, optimize, compare, score, save, and track prompts** for large language models.
+PromptMuse is a full-stack AI application that helps you **write, test, optimize, compare, score, save, and track prompts** for large language models. With the recent v2.0 upgrade, it now acts as an automated, experiment-driven optimization system.
 
 ## ✨ Features
 
 | Feature | Description |
 |---|---|
+| 🔐 **Authentication** | Secure local user registration and login to protect your workspace |
 | 🧪 **Prompt Playground** | Test prompts with full parameter control (model, temp, max_tokens, top_p) |
 | 📋 **Templates** | 12 expert templates across 6 task types with editable fields |
-| ✨ **Optimizer** | AI-powered prompt rewriting (clarity, specificity, creativity, structure, conciseness) |
+| ✨ **Auto-Optimizer** | Automated prompt generation, execution, evaluation, and ranking using LLM-as-a-judge |
 | ⚖️ **Comparison** | Side-by-side comparison of 2–5 prompt variants |
 | 🏷️ **Scoring** | 6-dimension LLM-as-judge evaluation (relevance, clarity, structure, tone, hallucination risk, efficiency) |
 | 📚 **Library** | Save prompts, tag them, search history, FAISS semantic retrieval |
@@ -24,15 +25,15 @@ PromptMuse/
 │   ├── database/      # SQLAlchemy + SQLite
 │   ├── routes/        # API route handlers
 │   ├── schemas/       # Pydantic models
-│   ├── services/      # Business logic
+│   ├── services/      # Business logic (auth, optimizer, retrieval)
 │   │   └── llm/       # Provider abstraction (Groq → OpenAI/HF later)
 │   └── utils/
 ├── frontend/          # Streamlit frontend
 │   ├── app.py         # Home page
-│   ├── pages/         # Multi-page app
+│   ├── pages/         # Multi-page app (Playground, Optimizer, Auth, etc)
 │   ├── components/    # Reusable UI helpers
 │   └── api_client.py  # HTTP client for FastAPI
-├── data/              # SQLite DB + FAISS index
+├── data/              # SQLite DB, FAISS index, and users.json
 ├── templates/         # Prompt template JSON
 ├── .env               # Your secrets (not committed)
 └── requirements.txt
@@ -109,8 +110,10 @@ Frontend will open at: http://localhost:8501
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | Health check |
+| POST | `/auth/login` | Login user |
+| POST | `/auth/register` | Register user |
+| POST | `/optimize/full-cycle`| Run auto-optimization experiment |
 | POST | `/prompts/run` | Run a prompt |
-| POST | `/prompts/optimize` | Optimize a prompt |
 | POST | `/prompts/compare` | Compare prompt variants |
 | POST | `/prompts/score` | Score a prompt+output |
 | POST | `/prompts/save` | Save to library |
@@ -153,6 +156,13 @@ SQLite database is stored at `data/promptmuse.db`. Tables:
 - `scores` — dimension scores
 - `tags` — prompt tags
 - `prompt_tags` — many-to-many join
+- `optimization_sessions` — Core optimization runs
+- `optimization_variants` — Generated strategies
+- `optimization_runs` — Execution results for variants
+- `optimization_evaluations` — LLM-as-judge scores
+- `optimization_rankings` — Final variant rankings
+
+Users are stored locally in a secure `data/users.json` file.
 
 ---
 
