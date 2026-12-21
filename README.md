@@ -173,3 +173,7 @@ When you save a prompt to the library, it is automatically:
 2. Added to a FAISS flat-L2 index persisted at `data/faiss_index/`
 
 Use the **Similar Search** tab in the Library to find semantically related prompts.
+
+## Reproducing the scoring checks
+
+Run `python -m pytest tests/test_judge.py` after installing dependencies and pytest. This uses mock responses only. Choose 2–6 variants including the original. Failures and malformed scores are excluded, and the UI displays their count. If none are valid the API returns 502 without a ranking. Only the five task-weighted dimensions determine the ranking. Treat the result as a model judgment for that run.

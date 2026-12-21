@@ -16,10 +16,9 @@ TASK_WEIGHTS = {
 
 class EvaluationService:
 
-    def evaluate(self, prompt: str, output: str, task_type: str, latency_ms: float, total_tokens: int) -> dict:
+    def evaluate(self, prompt: str, output: str, task_type: str, latency_ms: float, total_tokens: int) -> dict | None:
         """Evaluate prompt output and calculate task-weighted score."""
-        provider = get_provider()
-        
+
         system_prompt = (
             "You are an expert AI evaluator. Grade the LLM output based on the provided prompt.\n"
             "Evaluate on the following dimensions (0.0 to 10.0 scale):\n"
@@ -42,34 +41,37 @@ class EvaluationService:
         )
 
         try:
-            response = provider.complete(user_message, params)
+            response = get_provider().complete(user_message, params)
             content = response.content.strip()
-            
+
             if content.startswith("```json"):
                 content = content[7:-3].strip()
             elif content.startswith("```"):
                 content = content[3:-3].strip()
-                
+
             scores = json.loads(content)
-        except Exception as e:
-            print(f"Evaluation parsing error: {e}")
-            scores = {
-                "relevance": 5.0, "clarity": 5.0, "structure": 5.0,
-                "format_adherence": 5.0, "completeness": 5.0,
-                "hallucination_risk": 5.0, "explanation": "Failed to parse LLM evaluation."
-            }
+            fields = ("relevance", "clarity", "structure", "format_adherence",
+                      "completeness", "hallucination_risk")
+            if not isinstance(scores, dict) or not all(
+                type(scores.get(key)) in (float, int) and 0 <= scores[key] <= 10
+                for key in fields
+            ) or not isinstance(scores.get("explanation"), str):
+                return None
+        except Exception:
+            # A failed judge has no score and must never participate in ranking.
+            return None
 
         # Calculate cost/latency efficiency (dummy logic for scoring 0-10)
         # Assuming 2000 tokens is a 5/10, 4000 is 0/10, etc.
         cost_eff = max(0.0, 10.0 - (total_tokens / 500))
         lat_eff = max(0.0, 10.0 - (latency_ms / 1000))
-        
+
         scores["cost_efficiency"] = cost_eff
         scores["latency_efficiency"] = lat_eff
 
         # Task-weighted score calculation
         weights = TASK_WEIGHTS.get(task_type.lower(), TASK_WEIGHTS["custom"])
-        
+
         weighted_sum = (
             scores.get("relevance", 5.0) * weights.get("relevance", 1.0) +
             scores.get("clarity", 5.0) * weights.get("clarity", 1.0) +

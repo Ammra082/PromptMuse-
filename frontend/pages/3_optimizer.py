@@ -39,14 +39,14 @@ st.divider()
 # Input Form
 with st.container():
     st.markdown("### 1. Setup Your Optimization Run")
-    
+
     col1, col2 = st.columns(2)
     with col1:
         task_type = st.selectbox("Task Type", ["summarization", "extraction", "classification", "question_answering", "custom"], key="auto_task")
-        num_variants = st.slider("Number of Variants to Generate", 2, 5, 3, help="More variants takes longer to run.")
+        num_variants = st.slider("Total variants including the original", 2, 6, 3, help="More variants takes longer to run.")
         model_choice = st.selectbox("Model", ["(default)"] + get_models(), key="auto_model")
         selected_model = None if model_choice == "(default)" else model_choice
-        
+
     with col2:
         initial_prompt = st.text_area("Initial Prompt", height=100, placeholder="Enter your draft prompt here...", key="auto_prompt")
         input_context = st.text_area("Input Context (Optional Data)", height=100, placeholder="Data the prompt will process (e.g. an article to summarize)...", key="auto_context")
@@ -63,7 +63,7 @@ if start_btn:
             st.write("Running experiments...")
             st.write("Evaluating outputs using LLM-as-a-judge...")
             st.write("Ranking results...")
-            
+
             result = auto_optimize_full_cycle(
                 task_type=task_type,
                 initial_prompt=initial_prompt,
@@ -71,7 +71,7 @@ if start_btn:
                 model=selected_model,
                 num_variants=num_variants
             )
-            
+
             if result:
                 st.session_state["auto_opt_result"] = result
                 status.update(label="Optimization Complete!", state="complete", expanded=False)
@@ -81,15 +81,17 @@ if start_btn:
 # Results View
 if "auto_opt_result" in st.session_state:
     data = st.session_state["auto_opt_result"]
+    if data.get("failed_count"):
+        st.warning(f"{data['failed_count']} variants were unavailable or failed evaluation and were excluded.")
     results = data["results"]
     best_variant_id = data["best_variant_id"]
-    
+
     # Find the winning variant object
     winner = next((r for r in results if r["variant_id"] == best_variant_id), None)
-    
+
     st.divider()
     st.markdown("### The Winner")
-    
+
     if winner:
         st.markdown(f"""
         <div class="winner-card">
@@ -105,7 +107,7 @@ if "auto_opt_result" in st.session_state:
             <pre style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px;">{winner['prompt']}</pre>
         </div>
         """, unsafe_allow_html=True)
-        
+
         if st.button("Save Winning Prompt to Library", key="save_winner", type="primary"):
             saved = save_prompt(
                 title=f"Auto-Optimized ({winner['strategy']})",
@@ -117,7 +119,7 @@ if "auto_opt_result" in st.session_state:
                 st.success("Saved to Library!")
 
     st.markdown("### Leaderboard")
-    
+
     # Build dataframe for clean table
     df_data = []
     for r in results:
@@ -132,7 +134,7 @@ if "auto_opt_result" in st.session_state:
         })
     df = pd.DataFrame(df_data)
     st.dataframe(df, use_container_width=True, hide_index=True)
-    
+
     st.markdown("### Deep Dive")
     for idx, r in enumerate(results):
         with st.expander(f"{r['strategy'].title()} (Score: {r['overall_score']:.2f})", expanded=(idx==0)):
@@ -143,7 +145,7 @@ if "auto_opt_result" in st.session_state:
             with col_o:
                 st.markdown("**Output:**")
                 st.info(r['output'])
-            
+
             st.markdown("**Detailed Scores:**")
             s = r["scores"]
             c1, c2, c3, c4, c5 = st.columns(5)

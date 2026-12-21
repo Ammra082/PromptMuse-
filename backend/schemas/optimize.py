@@ -6,7 +6,7 @@ class OptimizeStartRequest(BaseModel):
     initial_prompt: str = Field(..., description="The user's starting prompt")
     input_context: str = Field("", description="The data/text the prompt will operate on")
     model: Optional[str] = Field(None, description="LLM model to use")
-    num_variants: int = Field(3, description="How many variants to generate (2-5)")
+    num_variants: int = Field(3, ge=2, le=6, description="Total including the original (2-6)")
 
 class VariantSchema(BaseModel):
     id: int
@@ -50,6 +50,7 @@ class VariantResultSchema(BaseModel):
 
 class FullCycleResponse(BaseModel):
     session_id: int
+    failed_count: int
     best_variant_id: int
     reasoning: str
     results: List[VariantResultSchema]

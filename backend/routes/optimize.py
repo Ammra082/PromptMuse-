@@ -51,7 +51,7 @@ def generate_variants(request: OptimizeStartRequest, db: Session = Depends(get_d
             db.add(db_variant)
             db.commit()
             db.refresh(db_variant)
-            
+
             variant_schemas.append(VariantSchema(
                 id=db_variant.id,
                 strategy=db_variant.strategy,
@@ -67,6 +67,8 @@ def generate_variants(request: OptimizeStartRequest, db: Session = Depends(get_d
             variants=variant_schemas
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -109,6 +111,9 @@ def full_cycle_optimization(request: OptimizeStartRequest, db: Session = Depends
                 total_tokens=output.total_tokens
             )
 
+            if scores is None:
+                continue
+
             # Save evaluation
             eval_record = OptimizationEvaluation(
                 run_id=run.id,
@@ -145,6 +150,9 @@ def full_cycle_optimization(request: OptimizeStartRequest, db: Session = Depends
                 overall_score=scores.get("task_weighted_score", 0.0)
             ))
 
+        if not evaluations_for_ranking:
+            raise HTTPException(status_code=502, detail="No valid evaluations. Retry the experiment.")
+
         # 4. Rank & Recommend
         ranking_info = ranking_service.rank_and_explain(
             evaluations=evaluations_for_ranking,
@@ -170,8 +178,11 @@ def full_cycle_optimization(request: OptimizeStartRequest, db: Session = Depends
             session_id=session_id,
             best_variant_id=ranking_info.get("best_variant_id", -1),
             reasoning=ranking_info.get("reasoning", "No ranking generated."),
+            failed_count=request.num_variants - len(variant_results),
             results=variant_results
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
