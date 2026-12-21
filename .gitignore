@@ -30,3 +30,10 @@ __pycache__/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Runtime files and local install output
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+install_log.txt
+.pytest_cache/
